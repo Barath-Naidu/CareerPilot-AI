@@ -41,6 +41,12 @@ class ProductionProfileConfigTest {
                 .isEqualTo("org.hibernate.community.dialect.TiDBDialect");
         assertThat(props.getProperty("spring.jpa.hibernate.ddl-auto"))
                 .isEqualTo("${JPA_DDL_AUTO:update}");
+        assertThat(props.getProperty("app.ai.provider")).isEqualTo("${AI_PROVIDER:groq}");
+        assertThat(props.getProperty("app.ai.groq.base-url"))
+                .isEqualTo("${GROQ_BASE_URL:https://api.groq.com/openai/v1}");
+        assertThat(props.getProperty("app.ai.groq.model"))
+                .isEqualTo("${GROQ_MODEL:openai/gpt-oss-120b}");
+        assertThat(props.getProperty("app.ai.groq.api-key")).isEqualTo("${GROQ_API_KEY:}");
 
         Properties sampleEnv = new Properties();
         sampleEnv.setProperty("TIDB_HOST", "placeholder-gateway.tidbcloud.com");

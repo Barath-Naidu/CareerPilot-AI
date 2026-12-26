@@ -9,18 +9,18 @@ import java.util.List;
 @Service
 public class AiCareerService {
 
-    private final OllamaClient ollamaClient;
+    private final AiProviderClient aiProviderClient;
 
-    public AiCareerService(OllamaClient ollamaClient) {
-        this.ollamaClient = ollamaClient;
+    public AiCareerService(AiProviderClient aiProviderClient) {
+        this.aiProviderClient = aiProviderClient;
     }
 
     public String getModelName() {
-        return ollamaClient.getModel();
+        return aiProviderClient.getModel();
     }
 
-    public OllamaClient.OllamaStatus getStatus() {
-        return ollamaClient.checkStatus();
+    public AiProviderStatus getStatus() {
+        return aiProviderClient.checkStatus();
     }
 
     public ResumeAnalysisResult analyzeResume(String resumeText, String targetRole) {
@@ -43,7 +43,7 @@ public class AiCareerService {
         String userPrompt = "Target role: " + safeText(targetRole, "General Software / Tech Role")
                 + "\n\nResume Text:\n" + truncate(resumeText, 12000);
 
-        JsonNode root = ollamaClient.generateStructuredJson(systemPrompt, userPrompt);
+        JsonNode root = aiProviderClient.generateStructuredJson(systemPrompt, userPrompt);
         return new ResumeAnalysisResult(
                 clampScore(root.path("atsScore").asInt(65)),
                 clampScore(root.path("overallScore").asInt(65)),
@@ -74,7 +74,7 @@ public class AiCareerService {
                 + "\nFocus area: " + safeText(focusArea, "Overall impact & ATS optimization")
                 + "\n\nResume Text:\n" + truncate(resumeText, 12000);
 
-        JsonNode root = ollamaClient.generateStructuredJson(systemPrompt, userPrompt);
+        JsonNode root = aiProviderClient.generateStructuredJson(systemPrompt, userPrompt);
         List<BulletImprovement> bullets = new ArrayList<>();
         JsonNode bulletNode = root.path("bulletImprovements");
         if (bulletNode.isArray()) {
@@ -109,7 +109,7 @@ public class AiCareerService {
                 + "\nCompany: " + company
                 + "\n\nJob Description:\n" + truncate(description, 10000);
 
-        JsonNode root = ollamaClient.generateStructuredJson(systemPrompt, userPrompt);
+        JsonNode root = aiProviderClient.generateStructuredJson(systemPrompt, userPrompt);
         return new JobAnalysisResult(
                 root.path("aiSummary").asText(""),
                 root.path("experienceLevel").asText("MID"),
@@ -137,7 +137,7 @@ public class AiCareerService {
                 + "\n\nJob Description:\n" + truncate(jobDescription, 6000)
                 + "\n\nCandidate Resume:\n" + truncate(resumeText, 8000);
 
-        JsonNode root = ollamaClient.generateStructuredJson(systemPrompt, userPrompt);
+        JsonNode root = aiProviderClient.generateStructuredJson(systemPrompt, userPrompt);
         return new JobMatchResult(
                 clampScore(root.path("matchScore").asInt(50)),
                 readStringArray(root.path("matchedSkills")),
@@ -171,7 +171,7 @@ public class AiCareerService {
                 + "\nJob Description (optional): " + safeText(truncate(jobDescription, 4000), "None provided")
                 + "\nResume Excerpt (optional): " + safeText(truncate(resumeText, 5000), "None provided");
 
-        JsonNode root = ollamaClient.generateStructuredJson(systemPrompt, userPrompt);
+        JsonNode root = aiProviderClient.generateStructuredJson(systemPrompt, userPrompt);
         List<SkillGapItem> items = new ArrayList<>();
         JsonNode gaps = root.path("gaps");
         if (gaps.isArray()) {
@@ -217,7 +217,7 @@ public class AiCareerService {
                 + "\nFocus Skills / Gaps: " + (focusSkills.isEmpty() ? "Core competencies for " + targetRole : String.join(", ", focusSkills))
                 + "\nCandidate Background: " + safeText(truncate(background, 3000), "Software developer");
 
-        JsonNode root = ollamaClient.generateStructuredJson(systemPrompt, userPrompt);
+        JsonNode root = aiProviderClient.generateStructuredJson(systemPrompt, userPrompt);
         List<RoadmapTaskItem> tasks = new ArrayList<>();
         JsonNode taskNodes = root.path("tasks");
         int order = 1;
@@ -268,7 +268,7 @@ public class AiCareerService {
                 + "\nJob Context: " + safeText(truncate(jobDescription, 3000), "Standard industry expectations")
                 + "\nCandidate Resume Context: " + safeText(truncate(resumeSummary, 3000), "Not provided");
 
-        JsonNode root = ollamaClient.generateStructuredJson(systemPrompt, userPrompt);
+        JsonNode root = aiProviderClient.generateStructuredJson(systemPrompt, userPrompt);
         List<GeneratedQuestion> questions = new ArrayList<>();
         JsonNode qNodes = root.path("questions");
         if (qNodes.isArray()) {
@@ -304,7 +304,7 @@ public class AiCareerService {
                 + "\nExpected Key Points: " + safeText(expectedKeyPoints, "Clear reasoning, depth, examples")
                 + "\nCandidate's Answer:\n" + truncate(userAnswer, 5000);
 
-        JsonNode root = ollamaClient.generateStructuredJson(systemPrompt, userPrompt);
+        JsonNode root = aiProviderClient.generateStructuredJson(systemPrompt, userPrompt);
         return new AnswerEvaluation(
                 clampScore(root.path("score").asInt(60)),
                 root.path("feedback").asText(""),
@@ -327,7 +327,7 @@ public class AiCareerService {
                 + "\nAverage Question Score: " + averageScore
                 + "\nQuestion Breakdown:\n" + String.join("\n", qaSummaries);
 
-        JsonNode root = ollamaClient.generateStructuredJson(systemPrompt, userPrompt);
+        JsonNode root = aiProviderClient.generateStructuredJson(systemPrompt, userPrompt);
         return new SessionSummary(
                 clampScore(root.path("overallScore").asInt(averageScore)),
                 root.path("overallFeedback").asText("Interview session completed.")

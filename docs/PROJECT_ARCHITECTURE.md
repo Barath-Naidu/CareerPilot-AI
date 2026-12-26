@@ -12,7 +12,7 @@ CareerPilot AI follows a clean layered full-stack architecture:
   ├── Security Filter Chain (Stateless JWT + Token Blacklist + BCrypt)
   ├── Controllers (/api/v1/*) + @RestControllerAdvice Error Handler
   ├── Services (Domain logic + Apache PDFBox + User Isolation)
-  ├── AI Layer (OllamaClient -> HttpClient -> :11434/api/chat, qwen2.5:7b)
+  ├── AI Layer (AiProviderClient -> OllamaClient (:11434, qwen2.5:7b) | GroqClient (GroqCloud OpenAI-compatible API))
   └── Spring Data JPA / Hibernate 7
                   │
                   ▼
@@ -29,6 +29,8 @@ CareerPilot AI follows a clean layered full-stack architecture:
 
 ## AI Integration Design
 
+- `AiProviderConfig` selects the active `AiProviderClient` via `AI_PROVIDER` (`ollama` by default for local dev; `groq` in production).
 - `OllamaClient` sends structured JSON chat requests (`format: "json"`, `stream: false`, `temperature: 0.2`) to `http://localhost:11434/api/chat` targeting `qwen2.5:7b`.
+- `GroqClient` calls GroqCloud's OpenAI-compatible `POST /chat/completions` endpoint using `GROQ_API_KEY` (read solely from environment variables) and `openai/gpt-oss-120b`.
 - `AiCareerService` maps structured responses for Resume ATS Analysis, Resume Rewrites, Job Description Parsing, Resume-to-Job Matching, Skill Gap Analysis, Learning Roadmaps, Interview Question Generation, and Answer Evaluation.
-- If Ollama or the configured model is unreachable, `AiServiceUnavailableException` returns `HTTP 503 Service Unavailable` with an explicit error—never fabricated results.
+- If the active AI provider is unavailable, unconfigured, rate-limited, or times out, `AiServiceUnavailableException` returns `HTTP 503 Service Unavailable` with an explicit error—never fabricated results.

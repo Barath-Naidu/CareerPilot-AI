@@ -7,7 +7,7 @@ import com.careerpilot.backend.entity.User;
 import com.careerpilot.backend.exception.BadRequestException;
 import com.careerpilot.backend.exception.ResourceNotFoundException;
 import com.careerpilot.backend.repository.*;
-import com.careerpilot.backend.service.ai.OllamaClient;
+import com.careerpilot.backend.service.ai.AiProviderClient;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,7 +34,7 @@ public class SettingsService {
     private final JobApplicationRepository jobApplicationRepository;
     private final JobRepository jobRepository;
     private final PasswordEncoder passwordEncoder;
-    private final OllamaClient ollamaClient;
+    private final AiProviderClient aiProviderClient;
     private final AuthService authService;
 
     public SettingsService(
@@ -52,7 +52,7 @@ public class SettingsService {
             JobApplicationRepository jobApplicationRepository,
             JobRepository jobRepository,
             PasswordEncoder passwordEncoder,
-            OllamaClient ollamaClient,
+            AiProviderClient aiProviderClient,
             AuthService authService) {
         this.userRepository = userRepository;
         this.userProfileRepository = userProfileRepository;
@@ -68,7 +68,7 @@ public class SettingsService {
         this.jobApplicationRepository = jobApplicationRepository;
         this.jobRepository = jobRepository;
         this.passwordEncoder = passwordEncoder;
-        this.ollamaClient = ollamaClient;
+        this.aiProviderClient = aiProviderClient;
         this.authService = authService;
     }
 
@@ -153,8 +153,8 @@ public class SettingsService {
                 user.getEmail(),
                 user.getThemePreference(),
                 user.isEmailNotifications(),
-                ollamaClient.getBaseUrl(),
-                ollamaClient.getModel()
+                aiProviderClient.getBaseUrl(),
+                aiProviderClient.getModel()
         );
     }
 }

@@ -21,7 +21,7 @@ import static org.mockito.Mockito.when;
 class AiCareerServiceTest {
 
     @Mock
-    private OllamaClient ollamaClient;
+    private AiProviderClient aiProviderClient;
 
     private ObjectMapper objectMapper;
     private AiCareerService aiCareerService;
@@ -29,7 +29,7 @@ class AiCareerServiceTest {
     @BeforeEach
     void setUp() {
         objectMapper = JsonMapper.builder().build();
-        aiCareerService = new AiCareerService(ollamaClient);
+        aiCareerService = new AiCareerService(aiProviderClient);
     }
 
     @Test
@@ -46,7 +46,7 @@ class AiCareerServiceTest {
                   "improvedSummary": "Senior Java engineer delivering resilient APIs."
                 }
                 """);
-        when(ollamaClient.generateStructuredJson(anyString(), anyString())).thenReturn(mockResponse);
+        when(aiProviderClient.generateStructuredJson(anyString(), anyString())).thenReturn(mockResponse);
 
         AiCareerService.ResumeAnalysisResult result = aiCareerService.analyzeResume(
                 "Experienced Java and Spring Boot engineer", "Senior Backend Engineer");
@@ -59,12 +59,12 @@ class AiCareerServiceTest {
 
     @Test
     void analyzeResumePropagatesAiUnavailableWithoutFabricatingResults() {
-        when(ollamaClient.generateStructuredJson(anyString(), anyString()))
-                .thenThrow(new AiServiceUnavailableException("Ollama is offline"));
+        when(aiProviderClient.generateStructuredJson(anyString(), anyString()))
+                .thenThrow(new AiServiceUnavailableException("AI provider is offline"));
 
         assertThatThrownBy(() -> aiCareerService.analyzeResume("Sample text", "Engineer"))
                 .isInstanceOf(AiServiceUnavailableException.class)
-                .hasMessageContaining("Ollama is offline");
+                .hasMessageContaining("AI provider is offline");
     }
 
     @Test
@@ -86,7 +86,7 @@ class AiCareerServiceTest {
                   ]
                 }
                 """);
-        when(ollamaClient.generateStructuredJson(anyString(), anyString())).thenReturn(mockResponse);
+        when(aiProviderClient.generateStructuredJson(anyString(), anyString())).thenReturn(mockResponse);
 
         AiCareerService.RoadmapPlan plan = aiCareerService.generateLearningRoadmap(
                 "Staff Engineer", List.of("Kafka", "Kubernetes"), "Java developer");
@@ -95,5 +95,41 @@ class AiCareerServiceTest {
         assertThat(plan.estimatedWeeks()).isEqualTo(8);
         assertThat(plan.tasks()).hasSize(1);
         assertThat(plan.tasks().get(0).title()).contains("Kafka");
+    }
+
+    @Test
+    void matchResumeAndEvaluateInterviewPreserveFormats() throws Exception {
+        JsonNode matchNode = objectMapper.readTree("""
+                {
+                  "matchScore": 88,
+                  "matchedSkills": ["Java", "Spring Boot"],
+                  "missingSkills": ["Kubernetes"],
+                  "strengths": ["REST API architecture"],
+                  "recommendations": ["Add container deployment metrics"],
+                  "aiFeedback": "Strong backend fit."
+                }
+                """);
+        when(aiProviderClient.generateStructuredJson(anyString(), anyString())).thenReturn(matchNode);
+
+        AiCareerService.JobMatchResult match = aiCareerService.matchResumeToJob(
+                "Java Spring Boot engineer", "Backend Engineer", "Acme", "Java, Spring Boot, Kubernetes");
+        assertThat(match.matchScore()).isEqualTo(88);
+        assertThat(match.matchedSkills()).containsExactly("Java", "Spring Boot");
+        assertThat(match.missingSkills()).containsExactly("Kubernetes");
+
+        JsonNode evalNode = objectMapper.readTree("""
+                {
+                  "score": 91,
+                  "feedback": "Clear explanation of JWT stateless verification.",
+                  "strengths": ["Security depth"],
+                  "improvements": ["Mention token revocation"]
+                }
+                """);
+        when(aiProviderClient.generateStructuredJson(anyString(), anyString())).thenReturn(evalNode);
+
+        AiCareerService.AnswerEvaluation eval = aiCareerService.evaluateInterviewAnswer(
+                "Java Engineer", "How does JWT auth work?", "Signature and claims", "Signed HMAC tokens");
+        assertThat(eval.score()).isEqualTo(91);
+        assertThat(eval.strengths()).containsExactly("Security depth");
     }
 }

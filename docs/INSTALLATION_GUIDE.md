@@ -82,8 +82,12 @@ Configure the following environment variables in your deployment platform (never
 - `TIDB_USERNAME=<your-tidb-username>`
 - `TIDB_PASSWORD=<your-tidb-password>`
 - `JPA_DDL_AUTO=update` (or `validate` after initial table creation)
+- `AI_PROVIDER=groq`
+- `GROQ_API_KEY=<your-groq-api-key>`
+- `GROQ_BASE_URL=https://api.groq.com/openai/v1`
+- `GROQ_MODEL=openai/gpt-oss-120b`
 - `JWT_SECRET=<your-strong-jwt-secret>`
 - `CORS_ALLOWED_ORIGINS=<your-frontend-url>`
 
-The production profile uses `org.hibernate.community.dialect.TiDBDialect` and enforces TLS (`sslMode=VERIFY_IDENTITY&enabledTLSProtocols=TLSv1.2,TLSv1.3`) over port `4000`.
+The production profile uses `org.hibernate.community.dialect.TiDBDialect`, enforces TLS (`sslMode=VERIFY_IDENTITY&enabledTLSProtocols=TLSv1.2,TLSv1.3`) over port `4000`, and routes AI inference to GroqCloud when `AI_PROVIDER=groq` (while local development defaults to `AI_PROVIDER=ollama`).
 

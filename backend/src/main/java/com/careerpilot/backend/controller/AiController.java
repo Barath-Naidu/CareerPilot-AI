@@ -1,7 +1,7 @@
 package com.careerpilot.backend.controller;
 
 import com.careerpilot.backend.service.ai.AiCareerService;
-import com.careerpilot.backend.service.ai.OllamaClient;
+import com.careerpilot.backend.service.ai.AiProviderStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -18,7 +18,7 @@ public class AiController {
     }
 
     @GetMapping("/status")
-    public ResponseEntity<OllamaClient.OllamaStatus> getAiStatus() {
+    public ResponseEntity<AiProviderStatus> getAiStatus() {
         return ResponseEntity.ok(aiCareerService.getStatus());
     }
 }
