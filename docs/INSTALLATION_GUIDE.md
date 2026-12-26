@@ -68,3 +68,22 @@ npm run dev
 ```
 
 Access the application at `http://localhost:5173`.
+
+## 6. Production Database Setup (TiDB Cloud Starter)
+
+Local development continues to use MySQL via the default profile (`application.properties`). For production deployments targeting **TiDB Cloud Starter**, activate the `prod` Spring profile (`SPRING_PROFILES_ACTIVE=prod`), which loads `backend/src/main/resources/application-prod.properties`.
+
+Configure the following environment variables in your deployment platform (never commit real values to Git; see `backend/.env.prod.example` for placeholders):
+
+- `SPRING_PROFILES_ACTIVE=prod`
+- `TIDB_HOST=<your-tidb-host>`
+- `TIDB_PORT=4000`
+- `TIDB_DATABASE=<your-tidb-database>`
+- `TIDB_USERNAME=<your-tidb-username>`
+- `TIDB_PASSWORD=<your-tidb-password>`
+- `JPA_DDL_AUTO=update` (or `validate` after initial table creation)
+- `JWT_SECRET=<your-strong-jwt-secret>`
+- `CORS_ALLOWED_ORIGINS=<your-frontend-url>`
+
+The production profile uses `org.hibernate.community.dialect.TiDBDialect` and enforces TLS (`sslMode=VERIFY_IDENTITY&enabledTLSProtocols=TLSv1.2,TLSv1.3`) over port `4000`.
+

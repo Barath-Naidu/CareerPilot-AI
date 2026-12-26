@@ -7,6 +7,7 @@ Thumbs.db
 .env.*
 !.env.example
 !backend/.env.example
+!backend/.env.prod.example
 !frontend/.env.example
 *.pem
 *.key
@@ -14,8 +15,8 @@ Thumbs.db
 *.jks
 application-local.properties
 application-local.yml
-application-prod.properties
-application-prod.yml
+application-prod.local.properties
+application-prod.local.yml
 
 # Private User Uploads & Resumes
 uploads/
