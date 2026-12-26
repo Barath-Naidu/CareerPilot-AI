@@ -1,0 +1,107 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --cp-forest: #153D32;
+  --cp-emerald: #16866A;
+  --cp-mint: #69C9A5;
+  --cp-ivory: #F7F4EA;
+  --cp-cream: #EFEBDD;
+  --cp-card: #FCFBF7;
+  --cp-coral: #E98B70;
+  --cp-sand: #D8B875;
+  --cp-charcoal: #252B28;
+  --cp-grey: #8B928D;
+
+  --cp-bg: #F7F4EA;
+  --cp-surface: #FCFBF7;
+  --cp-surface-muted: #EFEBDD;
+  --cp-border: rgba(37, 43, 40, 0.1);
+  --cp-border-strong: rgba(37, 43, 40, 0.18);
+  --cp-text: #252B28;
+  --cp-text-muted: #5C6560;
+  --cp-text-subtle: #8B928D;
+  --cp-sidebar-bg: #153D32;
+  --cp-sidebar-surface: #1B4B3E;
+  --cp-sidebar-text: #F7F4EA;
+  --cp-sidebar-muted: #B8CEC5;
+  --cp-chart-grid: rgba(37, 43, 40, 0.08);
+  --cp-tooltip-bg: #153D32;
+  --cp-tooltip-text: #F7F4EA;
+}
+
+.dark {
+  --cp-bg: #101916;
+  --cp-surface: #16231F;
+  --cp-surface-muted: #1D2E29;
+  --cp-border: rgba(239, 235, 221, 0.1);
+  --cp-border-strong: rgba(239, 235, 221, 0.18);
+  --cp-text: #F7F4EA;
+  --cp-text-muted: #C2CCC6;
+  --cp-text-subtle: #8B928D;
+  --cp-sidebar-bg: #0D261F;
+  --cp-sidebar-surface: #153D32;
+  --cp-sidebar-text: #F7F4EA;
+  --cp-sidebar-muted: #9DB8AE;
+  --cp-chart-grid: rgba(239, 235, 221, 0.08);
+  --cp-tooltip-bg: #1D2E29;
+  --cp-tooltip-text: #F7F4EA;
+}
+
+@layer base {
+  body {
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background-color: var(--cp-bg);
+    color: var(--cp-text);
+    line-height: 1.55;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  h1, h2, h3, h4, h5, h6, .font-heading {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    letter-spacing: -0.02em;
+  }
+
+  ::selection {
+    background-color: rgba(22, 134, 106, 0.24);
+    color: var(--cp-text);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes fadeInSlide {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeInSlide 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Refined scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(139, 146, 141, 0.35);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(22, 134, 106, 0.55);
+}
