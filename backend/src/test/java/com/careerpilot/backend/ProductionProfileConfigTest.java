@@ -33,6 +33,8 @@ class ProductionProfileConfigTest {
                 .contains("sslMode=VERIFY_IDENTITY")
                 .contains("enabledTLSProtocols=TLSv1.2,TLSv1.3");
 
+        assertThat(props.getProperty("server.port")).isEqualTo("${PORT:${SERVER_PORT:8080}}");
+        assertThat(props.getProperty("server.address")).isEqualTo("0.0.0.0");
         assertThat(props.getProperty("spring.datasource.username")).isEqualTo("${TIDB_USERNAME}");
         assertThat(props.getProperty("spring.datasource.password")).isEqualTo("${TIDB_PASSWORD}");
         assertThat(props.getProperty("spring.jpa.database-platform"))
